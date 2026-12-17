@@ -239,3 +239,10 @@ textarea.input { resize: vertical; }
 @media (max-width: 520px) {
   .stat-grid { grid-template-columns: 1fr; }
 }
+
+.voice-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.voice-controls select { padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; }
+.voice-controls span { flex: 1 1 230px; }
+.email-guide { margin-bottom: 18px; line-height: 1.55; }
+.email-guide p { margin: 8px 0; }
+.email-guide summary { color: var(--primary); cursor: pointer; font-weight: 600; }

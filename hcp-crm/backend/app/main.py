@@ -8,6 +8,7 @@ from app import models  # noqa: F401  (registers all tables on Base.metadata)
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.routes import auth, dashboard, extract, patients
+from app.services.mail import mail_worker
 from app.services.seed import seed_default_user
 
 
@@ -24,7 +25,8 @@ async def lifespan(app: FastAPI):
         seed_default_user(db)
     finally:
         db.close()
-    yield
+    with mail_worker():
+        yield
 
 
 app = FastAPI(title="HCP CRM API", version="0.2.0", lifespan=lifespan)

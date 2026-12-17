@@ -38,6 +38,7 @@ class PatientBase(_Cleaner):
     symptoms: Optional[str] = None
     medical_history: Optional[str] = None
     doctor_assigned: Optional[str] = Field(default=None, max_length=120)
+    reminder_email: Optional[EmailStr] = None
     appointment_date: Optional[date] = None
 
 
@@ -58,6 +59,7 @@ class PatientUpdate(_Cleaner):
     symptoms: Optional[str] = None
     medical_history: Optional[str] = None
     doctor_assigned: Optional[str] = Field(default=None, max_length=120)
+    reminder_email: Optional[EmailStr] = None
     appointment_date: Optional[date] = None
 
 
@@ -75,6 +77,7 @@ class PatientOut(BaseModel):
     symptoms: Optional[str] = None
     medical_history: Optional[str] = None
     doctor_assigned: Optional[str] = None
+    reminder_email: Optional[EmailStr] = None
     appointment_date: Optional[date] = None
     source: str
     created_at: Optional[datetime] = None

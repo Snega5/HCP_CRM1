@@ -203,3 +203,11 @@ Manual checklist:
 ## Possible next steps
 
 Role-based access, user management, appointment calendar, file uploads, Alembic migrations, Docker Compose, CI pipeline.
+
+## Dictation and appointment email
+
+Use fictional records only. Open AI Extractor on localhost or HTTPS, select English (India) or Tamil, and choose Start dictation. Allow microphone access. Browser recognition may send audio to an external service. Language support varies. Stop & extract sends the transcript to the existing Groq extractor. State full dates and check the transcript and populated fields before saving. You can also type and extract manually.
+
+To enable email, copy the SMTP settings from backend/.env.example into backend/.env. Supply your STARTTLS server, port, approved sender and credentials. Leave both credentials empty only for a relay that requires no authentication. Restart the backend. Startup creates the appointment_notices table. Keep the backend running for delivery.
+
+In either patient form, select an appointment date, check Email confirmation and reminder, and verify the single authorized recipient. Changing the patient email turns this option off until selected again. Saving queues a confirmation for a new date or recipient. The reminder runs at 9 AM India time the preceding day if that time is still ahead. The worker polls every 30 seconds and retries SMTP failures after five minutes. Clearing the date or unchecking email removes pending mail. No cancellation email is sent.

@@ -21,6 +21,7 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/patients" element={<Patients />} />
+        <Route path="/appointment-emails" element={<Patients key="mail" emails />} />
         <Route path="/ai-extractor" element={<AIExtractor />} />
       </Route>
 

@@ -4,7 +4,8 @@ import { useLocation } from "react-router-dom";
 const TITLES = {
   "/dashboard": "Dashboard",
   "/patients": "Patients",
-  "/ai-extractor": "AI Patient Data Extractor",
+  "/ai-extractor": "Voice & AI Extractor",
+  "/appointment-emails": "Appointment emails",
 };
 
 export default function Topbar({ onMenuClick }) {

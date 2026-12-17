@@ -9,6 +9,7 @@ from app.models.activity import ActivityLog
 from app.models.patient import Patient
 from app.models.user import User
 from app.schemas.patient import PatientCreate, PatientListOut, PatientOut, PatientUpdate
+from app.services.mail import configure_notice
 from app.services.security import get_current_user
 
 router = APIRouter(prefix="/api/patients", tags=["patients"])
@@ -57,7 +58,8 @@ def get_patient(patient_id: int, db: Session = Depends(get_db), _: User = Depend
 
 @router.post("", response_model=PatientOut, status_code=status.HTTP_201_CREATED)
 def create_patient(payload: PatientCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    patient = Patient(**payload.model_dump(), created_by=user.id)
+    patient = Patient(**payload.model_dump(exclude={"reminder_email"}), created_by=user.id)
+    configure_notice(patient, payload.reminder_email)
     db.add(patient)
     db.flush()  # assigns patient.id
     patient.patient_code = f"HCP-{patient.id:04d}"
@@ -85,9 +87,13 @@ def update_patient(
     if "full_name" in data and not data["full_name"]:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Full name cannot be empty")
 
+    recipient = data.pop("reminder_email", patient.reminder_email)
+    if "email" in data and patient.email != data["email"] and "reminder_email" not in payload.model_fields_set:
+        recipient = None
     for field, value in data.items():
         setattr(patient, field, value)
 
+    configure_notice(patient, recipient)
     _log(db, "patient_updated", f"Updated patient {patient.full_name}", user, patient.id)
     db.commit()
     db.refresh(patient)

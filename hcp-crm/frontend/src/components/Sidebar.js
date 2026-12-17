@@ -5,7 +5,8 @@ import { useAuth } from "../context/AuthContext";
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: "▦" },
   { to: "/patients", label: "Patients", icon: "☰" },
-  { to: "/ai-extractor", label: "AI Extractor", icon: "✦" },
+  { to: "/ai-extractor", label: "Voice & AI Extractor", icon: "✦" },
+  { to: "/appointment-emails", label: "Appointment emails", icon: "✉" },
 ];
 
 export default function Sidebar({ open, onClose }) {

@@ -10,7 +10,7 @@ import { createPatient, deletePatient, listPatients, updatePatient } from "../se
 
 const PAGE_SIZE = 10;
 
-export default function Patients() {
+export default function Patients({ emails = false }) {
   const notify = useNotify();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState(""); // debounced search term
@@ -89,6 +89,19 @@ export default function Patients() {
 
   return (
     <div className="patients-page">
+      {emails && (
+        <section className="card email-guide">
+          <h3>Appointment confirmations and reminders</h3>
+          <p>Choose Manage email, set an appointment date and check Email confirmation and reminder.
+            Verify the recipient before saving. Only one address receives each appointment email.</p>
+          <details>
+            <summary>Gmail sender setup</summary>
+            <p>In backend/.env, set SMTP_HOST to smtp.gmail.com, SMTP_PORT to 587,
+              SMTP_USER and SMTP_FROM to your Gmail address, and SMTP_PASSWORD to a Google app password.
+              Restart the backend and leave it running for reminders.</p>
+          </details>
+        </section>
+      )}
       <div className="toolbar">
         <input
           className="input search-input"
@@ -122,9 +135,11 @@ export default function Patients() {
                 <tr>
                   <th>ID</th>
                   <th>Name</th>
+                  {emails ? <th>Reminder recipient</th> : <>
                   <th>Age</th>
                   <th>Gender</th>
                   <th>Diagnosis</th>
+                  </>}
                   <th>Doctor</th>
                   <th>Appointment</th>
                   <th className="right">Actions</th>
@@ -135,9 +150,11 @@ export default function Patients() {
                   <tr key={p.id}>
                     <td className="muted">{p.patient_code}</td>
                     <td className="strong">{p.full_name}</td>
+                    {emails ? <td>{p.reminder_email || "Off"}</td> : <>
                     <td>{p.age ?? "—"}</td>
                     <td>{p.gender || "—"}</td>
                     <td className="truncate">{p.diagnosis || "—"}</td>
+                    </>}
                     <td>{p.doctor_assigned || "—"}</td>
                     <td>{p.appointment_date || "—"}</td>
                     <td className="right actions">
@@ -145,11 +162,11 @@ export default function Patients() {
                         View
                       </button>
                       <button className="btn-link" onClick={() => setFormPatient(p)}>
-                        Edit
+                        {emails ? "Manage email" : "Edit"}
                       </button>
-                      <button className="btn-link danger" onClick={() => setDeleteTarget(p)}>
+                      {!emails && <button className="btn-link danger" onClick={() => setDeleteTarget(p)}>
                         Delete
-                      </button>
+                      </button>}
                     </td>
                   </tr>
                 ))}

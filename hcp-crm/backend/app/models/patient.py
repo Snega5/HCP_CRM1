@@ -31,4 +31,20 @@ class Patient(Base):
     )
 
     created_by_user = relationship("User", back_populates="patients")
+    notice = relationship("AppointmentNotice", uselist=False, cascade="all, delete-orphan", lazy="joined")
+
+    @property
+    def reminder_email(self):
+        return self.notice.recipient if self.notice else None
+
     activities = relationship("ActivityLog", back_populates="patient")
+
+
+class AppointmentNotice(Base):
+    __tablename__ = "appointment_notices"
+
+    patient_id = Column(Integer, ForeignKey("patients.id", ondelete="CASCADE"), primary_key=True)
+    recipient = Column(String(254), nullable=False)
+    appointment = Column(Date, nullable=False)
+    next_send = Column(DateTime, index=True)  # India local time
+    kind = Column(String(20), nullable=False)

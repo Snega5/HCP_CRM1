@@ -60,7 +60,10 @@ export default function Dashboard() {
           Manage patients
         </Link>
         <Link to="/ai-extractor" className="btn btn-ghost">
-          ✦ Extract with AI
+          ✦ Voice & AI Extractor
+        </Link>
+        <Link to="/appointment-emails" className="btn btn-ghost">
+          ✉ Appointment emails
         </Link>
       </div>
 

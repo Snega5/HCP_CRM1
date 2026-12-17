@@ -11,6 +11,7 @@ const EMPTY = {
   medical_history: "",
   doctor_assigned: "",
   appointment_date: "",
+  reminder_email: "",
 };
 
 // Convert API values (null) to form values (""), and form values back to API values (null)
@@ -34,11 +35,20 @@ const toPayload = (f) => {
 export default function PatientForm({ initialValues, onSubmit, onCancel, submitLabel = "Save", loading = false }) {
   const [form, setForm] = useState(toForm(initialValues));
 
-  const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const [mail, setMail] = useState(Boolean(initialValues?.reminder_email));
+  const set = (e) => {
+    const { name, value } = e.target;
+    if (name === "email" || (name === "appointment_date" && !value)) {
+      setMail(false);
+      setForm({ ...form, [name]: value, reminder_email: "" });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
+  };
 
   const submit = (e) => {
     e.preventDefault();
-    onSubmit(toPayload(form));
+    onSubmit(toPayload({ ...form, reminder_email: mail ? form.reminder_email : "" }));
   };
 
   return (
@@ -95,6 +105,24 @@ export default function PatientForm({ initialValues, onSubmit, onCancel, submitL
         </div>
       </div>
 
+      {!form.appointment_date ? (
+        <p className="muted small">Select an appointment date to enable email confirmations and reminders.</p>
+      ) : (
+        <div className="field">
+          <label>
+            <input type="checkbox" checked={mail} onChange={(e) => {
+              setMail(e.target.checked);
+              setForm({ ...form, reminder_email: form.reminder_email || form.email });
+            }} /> Email confirmation and reminder
+          </label>
+          {mail && <>
+            <label htmlFor="reminder_email">Authorized recipient (verify before saving)</label>
+            <input id="reminder_email" className="input" type="email" required name="reminder_email"
+              value={form.reminder_email} onChange={set} />
+            <span className="small muted">Reminder at 9 AM IST the day before, if still upcoming.</span>
+          </>}
+        </div>
+      )}
       <div className="form-actions">
         {onCancel && (
           <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={loading}>
